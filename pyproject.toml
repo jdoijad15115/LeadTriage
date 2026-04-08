@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drug-discovery-env"
+version = "1.0.0"
+description = "OpenEnv drug discovery triage environment"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "openenv-core",
+  "fastapi",
+  "uvicorn",
+  "numpy",
+  "pandas",
+  "scikit-learn",
+  "openai",
+  "requests",
+]
+
+[project.scripts]
+server = "server.app:main"
+
+[tool.setuptools]
+py-modules = ["models", "inference"]
+
+[tool.setuptools.packages.find]
+include = ["server*"]

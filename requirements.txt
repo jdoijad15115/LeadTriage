@@ -1,0 +1,8 @@
+openenv-core
+fastapi
+uvicorn
+numpy
+pandas
+scikit-learn
+openai
+requests

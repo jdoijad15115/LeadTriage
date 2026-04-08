@@ -1,0 +1,36 @@
+name: lead-triage-env
+version: "1.0.0"
+description: >
+  Chemistry-informed synthetic molecular lead triage environment for
+  computational drug discovery. An agent prioritizes candidates from a
+  deterministic 500-molecule library to maximize target-specific utility
+  from binding, toxicity, and solubility under a strict assay budget.
+  Molecules follow synthetic but medicinal-chemistry-inspired descriptor
+  relationships (MW, LogP, HBD/HBA, synthetic accessibility). No real
+  wet-lab assay labels or docking scores are used.
+author: antigravity
+tasks:
+  - name: easy
+    description: "Kinase inhibitor triage. 15 steps. Deterministic grader pass threshold: 0.73."
+  - name: medium
+    description: "Protease inhibitor triage. 10 steps. Deterministic grader pass threshold: 0.70."
+  - name: hard
+    description: "GPCR modulator triage. 7 steps. Deterministic grader pass threshold: 0.65."
+action_space:
+  molecule_id: "string — mol_000 to mol_499"
+  action_type: "string — select | explore | exploit"
+observation_space:
+  binding_score: "float [0,1] — higher is better"
+  toxicity_score: "float [0,1] — lower is better"
+  solubility_score: "float [0,1] — higher is better"
+  similar_molecules: "list[str] — 5 nearest neighbors by feature similarity"
+  steps_remaining: "int — episode budget remaining"
+  best_score_so_far: "float — best raw composite score this episode"
+  normalized_best: "float [0,1] — best/optimal, primary success metric"
+  molecular_descriptors: "dict — MW, LogP, HBD, HBA, SA score for interpretability"
+reward:
+  step_reward: "progress - no_progress_penalty - repeat_penalty + exploration_bonus, clamped to [0,1]"
+  terminal_reward: "grader_score, clamped to [0,1]"
+  invalid_penalty: "invalid action consumes step, increases invalid_rate, and depresses terminal grader"
+reward_range: "[0.0, 1.0]"
+meta_rl_ready: true

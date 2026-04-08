@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Local logs and runtime outputs
+*.log
+*.out
+
+# OS/editor artifacts
+.DS_Store
+.vscode/
