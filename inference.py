@@ -35,6 +35,7 @@ MAX_TOKENS   = 20   # mol IDs are short: "mol_042"
 PASS_THRESHOLDS = {"easy": 0.73, "medium": 0.70, "hard": 0.65}
 BASELINE_RUNS = max(1, int(os.getenv("BASELINE_RUNS", "3")))
 PRINT_SUMMARY = os.getenv("PRINT_SUMMARY", "0") == "1"
+SCORE_EPS = 1e-3
 
 SYSTEM_PROMPT = textwrap.dedent("""
     You are an AI drug discovery agent.
@@ -70,6 +71,10 @@ def log_step(step: int, action: str, reward: float, done: bool, error: Optional[
 def log_end(success: bool, steps: int, score: float, rewards: List[float]):
     r_str = ",".join(f"{r:.2f}" for r in rewards)
     print(f"[END] success={str(success).lower()} steps={steps} score={score:.3f} rewards={r_str}", flush=True)
+
+
+def clamp_open_interval(value: float) -> float:
+    return max(SCORE_EPS, min(1.0 - SCORE_EPS, value))
 
 
 # --- Agent ---
@@ -285,7 +290,7 @@ def run_task_once(client: OpenAI, task_name: str, run_index: int = 1):
         if score <= 0.0:
             final_obs = obs.get("observation", obs)
             score = float(final_obs.get("normalized_best", 0.0))
-        score = min(max(score, 0.0), 1.0)
+        score = clamp_open_interval(score)
         success = score >= PASS_THRESHOLDS.get(task_name, 0.5)
 
     finally:

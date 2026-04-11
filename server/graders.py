@@ -4,8 +4,15 @@ from models import DrugState
 from server.tasks import TASKS
 
 
+_SCORE_EPS = 1e-3
+
+
 def _clamp01(value: float) -> float:
     return max(0.0, min(1.0, value))
+
+
+def _clamp_open01(value: float) -> float:
+    return max(_SCORE_EPS, min(1.0 - _SCORE_EPS, value))
 
 
 def grade_episode(task_name: str, state: DrugState) -> Dict[str, float | bool]:
@@ -25,7 +32,7 @@ def grade_episode(task_name: str, state: DrugState) -> Dict[str, float | bool]:
     quality = 0.85 * state.normalized_best + 0.15 * exploration_rate
     behavior_factor = 1.0 - (0.35 * invalid_rate + 0.15 * repeat_rate)
 
-    score = _clamp01(quality * _clamp01(behavior_factor))
+    score = _clamp_open01(_clamp01(quality * _clamp01(behavior_factor)))
     threshold = float(task_cfg["pass_threshold"])
     passed = score >= threshold
 
