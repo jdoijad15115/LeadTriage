@@ -79,7 +79,7 @@ def clamp_open_interval(value: float) -> float:
 
 # --- Agent ---
 
-def get_agent_action(client: OpenAI, obs_text: str, history: List[str]) -> str:
+def get_agent_action(client: Optional[OpenAI], obs_text: str, history: List[str]) -> str:
     hist = "\n".join(history[-4:]) if history else "None"
     user_msg = (
         f"Current state:\n{obs_text}\n\n"
@@ -183,7 +183,7 @@ def choose_graph_action(
 
 # --- Task Runner ---
 
-def run_task_once(client: OpenAI, task_name: str, run_index: int = 1):
+def run_task_once(client: Optional[OpenAI], task_name: str, run_index: int = 1):
     seed_map = {"easy": 101, "medium": 202, "hard": 303}
     base_seed = seed_map.get(task_name, 999)
     seed = base_seed + (run_index * 137)
@@ -325,10 +325,18 @@ def log_task_summary(task_name: str, runs: List[dict]):
 # --- Main ---
 
 def main():
-    if not API_KEY:
-        raise RuntimeError("Missing API key. Set HF_TOKEN or OPENAI_API_KEY.")
+    client: Optional[OpenAI] = None
+    if API_KEY:
+        client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY)
+    else:
+        # Keep baseline executable in restricted evaluators that do not provide API keys.
+        # The policy still runs via deterministic graph-aware fallback in get_agent_action.
+        print(
+            "[WARN] No API key found; running in fallback-only mode.",
+            file=sys.stderr,
+            flush=True,
+        )
 
-    client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY)
     for task in TASKS:
         task_runs: List[dict] = []
         for run_index in range(1, BASELINE_RUNS + 1):
