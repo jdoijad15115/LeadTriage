@@ -18,7 +18,7 @@ tasks:
     description: "GPCR modulator triage. 7 steps. Deterministic grader pass threshold: 0.65."
 action_space:
   molecule_id: "string — mol_000 to mol_499"
-  action_type: "string — select | explore | exploit"
+  action_type: "string — select"
 observation_space:
   binding_score: "float [0,1] — higher is better"
   toxicity_score: "float [0,1] — lower is better"

@@ -160,11 +160,40 @@ class DrugDiscoveryEnvironment(Environment):
 
         self._state.step_count += 1
         mol_id = action.molecule_id.strip()
+        action_type = (action.action_type or "select").strip().lower()
 
         steps_rem = self._task["max_steps"] - self._state.step_count
         done = steps_rem <= 0
 
         prev_normalized = self._state.normalized_best
+
+        # Invalid action type — costs a step, zero reward, stays on current mol
+        if action_type != "select":
+            self._invalid_actions += 1
+            self._state.invalid_actions = self._invalid_actions
+
+            reward = 0.0
+            if done:
+                grade = grade_episode(self._task_name, self._state)
+                self._state.grader_score = float(grade["score"])
+                self._state.passed = bool(grade["passed"])
+                reward = self._state.grader_score
+
+            self._save_episode()
+            obs = self._make_obs(
+                mol_id=self._current_mol,
+                reward=reward,
+                done=done,
+                message=(
+                    f"Unsupported action_type '{action.action_type}'. "
+                    "Only 'select' is accepted."
+                ),
+            )
+            obs.metadata = {
+                "episode_id": self._state.episode_id,
+                "task": self._task_name,
+            }
+            return obs
 
         # Invalid molecule — costs a step, zero reward, stays on current mol
         if not mol_exists(mol_id):

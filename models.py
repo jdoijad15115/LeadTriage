@@ -6,6 +6,7 @@ from typing import Dict, List, Optional
 class DrugAction(Action):
     molecule_id: str
     action_type: str = "select"
+    # Current environment implementation only accepts "select".
     # metadata already inherited from Action base class
 
 class DrugObservation(Observation):
